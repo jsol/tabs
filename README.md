@@ -108,10 +108,12 @@ SELECT JSON_ARRAYAGG(JSON_OBJECT('uuid', uuid, 'title', title,
 `MÃ¥sen`, select `CONVERT(CAST(CONVERT(title USING latin1) AS BINARY) USING
 utf8mb4)` instead of `title`.)
 
-On the server, with the service stopped (files root creates in the state
-directory are handed to the dynamic user when the service starts):
+On the server, after the service has started once (that creates
+`/var/lib/private/tabs`) and with it stopped (files root creates in the
+state directory are handed to the dynamic user when the service starts):
 
 ```sh
+sudo systemctl start tabs.service     # once, if it has never run
 sudo systemctl stop tabs.service tabs.socket
 sudo TABS_DB=/var/lib/private/tabs/tabs.db tabs import tabs.json
 sudo systemctl start tabs.socket
