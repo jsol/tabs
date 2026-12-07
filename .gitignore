@@ -1,5 +1,6 @@
 /dist/
 /tabs
+/music-tabs
 *.db
 *.db-shm
 *.db-wal

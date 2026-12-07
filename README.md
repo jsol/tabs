@@ -17,6 +17,8 @@ E2 | ---------------------------------
 A Go rewrite of the original Node.js/MySQL app: one static binary with an
 SQLite database, served on a socket-activated Unix socket behind
 [caddy-systemd-proxy](https://github.com/jsol/caddy-systemd-proxy).
+The package, command and units are called `music-tabs`: `/usr/bin/tabs`
+belongs to ncurses.
 
 ## Using it
 
@@ -42,9 +44,9 @@ below it.
 ## Running locally
 
 ```sh
-go build -o /tmp/tabs ./cmd/tabs
+go build -o /tmp/music-tabs ./cmd/music-tabs
 printf '%s' 'a long edit password' > /tmp/tabs-password
-TABS_DB=/tmp/tabs.db TABS_EDIT_PASSWORD_FILE=/tmp/tabs-password LISTEN_PORT=8080 /tmp/tabs
+TABS_DB=/tmp/tabs.db TABS_EDIT_PASSWORD_FILE=/tmp/tabs-password LISTEN_PORT=8080 /tmp/music-tabs
 ```
 
 Then open <http://localhost:8080/>. (Build outside the repository: an old
@@ -52,7 +54,7 @@ Then open <http://localhost:8080/>. (Build outside the repository: an old
 
 | Setting | |
 |---|---|
-| `TABS_DB` | the SQLite database; default `$STATE_DIRECTORY/tabs.db` (`/var/lib/tabs/tabs.db` under systemd). Created and migrated at start. |
+| `TABS_DB` | the SQLite database; default `$STATE_DIRECTORY/tabs.db` (`/var/lib/music-tabs/tabs.db` under systemd). Created and migrated at start. |
 | credential `edit_password` | the edit password, at least 12 characters, from `$CREDENTIALS_DIRECTORY/edit_password` (systemd's `LoadCredential=`). Without it tabs can only be viewed. |
 | `TABS_EDIT_PASSWORD_FILE` | the same, for running by hand. |
 | `LISTEN_PORT` | listen on this TCP port when not started by systemd (via [sd_socket](https://github.com/jsol/sd_socket)). |
@@ -65,19 +67,19 @@ migrations are never edited: add a new file.
 
 ## On a server
 
-The Debian package installs `tabs.socket` (`/run/tabs.sock`) and
-`tabs.service` (`DynamicUser=yes`, no network, the database in
-`StateDirectory=tabs`); neither is enabled on install.
+The Debian package installs `music-tabs.socket` (`/run/music-tabs.sock`) and
+`music-tabs.service` (`DynamicUser=yes`, no network, the database in
+`StateDirectory=music-tabs`); neither is enabled on install.
 
 ```sh
-sudo apt install tabs
-sudo install -d -m 0755 /etc/tabs
-sudo install -m 0600 /dev/null /etc/tabs/edit-password   # then write the password into it
-sudo systemctl edit tabs.socket   # SocketGroup= and the domain for the proxy, below
-sudo systemctl enable --now tabs.socket
+sudo apt install music-tabs
+sudo install -d -m 0755 /etc/music-tabs
+sudo install -m 0600 /dev/null /etc/music-tabs/edit-password   # then write the password into it
+sudo systemctl edit music-tabs.socket   # SocketGroup= and the domain for the proxy, below
+sudo systemctl enable --now music-tabs.socket
 ```
 
-The proxy drop-in, `/etc/systemd/system/tabs.socket.d/50-site.conf`:
+The proxy drop-in, `/etc/systemd/system/music-tabs.socket.d/50-site.conf`:
 
 ```ini
 [Socket]
@@ -88,12 +90,12 @@ FQDN=tabs.example.com
 ```
 
 Restart the socket together with the service after changing it:
-`sudo systemctl restart tabs.socket tabs.service`.
+`sudo systemctl restart music-tabs.socket music-tabs.service`.
 
 ## Moving the data from the old app
 
-`tabs import FILE.json` adds or replaces tabs (by ID) from the old app's
-JSON, the list its `GET /v1/tab` returned; all or nothing. `tabs export`
+`music-tabs import FILE.json` adds or replaces tabs (by ID) from the old app's
+JSON, the list its `GET /v1/tab` returned; all or nothing. `music-tabs export`
 and `GET /v1/tab` write the same format, so it is also the backup format.
 Chords may be an object or the JSON text MySQL stored.
 
@@ -109,14 +111,14 @@ SELECT JSON_ARRAYAGG(JSON_OBJECT('uuid', uuid, 'title', title,
 utf8mb4)` instead of `title`.)
 
 On the server, after the service has started once (that creates
-`/var/lib/private/tabs`) and with it stopped (files root creates in the
+`/var/lib/private/music-tabs`) and with it stopped (files root creates in the
 state directory are handed to the dynamic user when the service starts):
 
 ```sh
-sudo systemctl start tabs.service     # once, if it has never run
-sudo systemctl stop tabs.service tabs.socket
-sudo TABS_DB=/var/lib/private/tabs/tabs.db tabs import tabs.json
-sudo systemctl start tabs.socket
+sudo systemctl start music-tabs.service     # once, if it has never run
+sudo systemctl stop music-tabs.service music-tabs.socket
+sudo TABS_DB=/var/lib/private/music-tabs/tabs.db music-tabs import tabs.json
+sudo systemctl start music-tabs.socket
 ```
 
 ## Releasing

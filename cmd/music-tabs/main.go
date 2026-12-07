@@ -1,9 +1,9 @@
-// Command tabs serves the tabs web app: melodies written as note names,
+// Command music-tabs serves the tabs web app: melodies written as note names,
 // shown as tablature for guitar, mandolin, banjo, bass or ukulele.
 //
-//	tabs                    serve (on the socket systemd passes in, or LISTEN_PORT)
-//	tabs import FILE.json   add or replace tabs from the old app's JSON
-//	tabs export             write every tab as JSON to standard output
+//	music-tabs                    serve (on the socket systemd passes in, or LISTEN_PORT)
+//	music-tabs import FILE.json   add or replace tabs from the old app's JSON
+//	music-tabs export             write every tab as JSON to standard output
 //
 // Configuration (environment):
 //
@@ -41,7 +41,7 @@ func main() {
 	}
 }
 
-const usage = "usage: tabs [import FILE.json | export]"
+const usage = "usage: music-tabs [import FILE.json | export]"
 
 func run(args []string) error {
 	dbPath := os.Getenv("TABS_DB")

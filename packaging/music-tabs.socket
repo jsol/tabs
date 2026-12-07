@@ -1,0 +1,15 @@
+[Unit]
+Description=tabs web socket
+
+[Socket]
+# A Unix socket passed to music-tabs.service (fd 3). Only root can connect until a
+# drop-in grants a group, e.g. for a reverse proxy (music-tabs.socket.d/proxy.conf):
+#   [Socket]
+#   SocketGroup=caddy-systemd-proxy
+ListenStream=/run/music-tabs.sock
+Accept=no
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
