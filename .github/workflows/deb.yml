@@ -1,0 +1,32 @@
+# Tests, then builds, lints and releases the .deb on version tags, and
+# publishes it to the apt repository. The packaging steps live in
+# https://github.com/jsol/deb-tools.
+name: deb
+
+on:
+  push:
+    tags: ["[0-9]*", "v[0-9]*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  deb:
+    needs: test
+    uses: jsol/deb-tools/.github/workflows/deb.yml@v1
+    secrets: inherit
+    permissions:
+      contents: write

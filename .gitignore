@@ -1,4 +1,5 @@
-.env
-tabs
-node_modules/
-package-lock.json
+/dist/
+/tabs
+*.db
+*.db-shm
+*.db-wal

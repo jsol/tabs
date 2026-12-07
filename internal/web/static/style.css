@@ -1,0 +1,118 @@
+/* tabs: the old app's look, plus room for phones. */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: large;
+  margin: 8px;
+}
+button.fetch {
+  background-color: limegreen;
+}
+.error {
+  color: #b00020;
+  font-weight: bold;
+}
+.done {
+  color: green;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* The fretboard: click an X to add that note. */
+.neck {
+  border-collapse: collapse;
+}
+.neck td {
+  border: 1px solid black;
+  width: 60px;
+  text-align: center;
+  user-select: none;
+}
+.neck td[data-note] {
+  cursor: pointer;
+}
+.band {
+  background-color: rgb(200, 200, 170);
+}
+.empty {
+  background-color: rgb(120, 120, 90);
+  width: 45px;
+}
+.band:hover, .empty:hover {
+  background-color: limegreen;
+}
+
+#notes {
+  width: 800px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#title {
+  width: 30em;
+  max-width: 60vw;
+  font-size: inherit;
+}
+
+/* The tab: preformatted lines, chords aligned above the notes. */
+#tabcontainer {
+  overflow-x: auto;
+}
+.tabs, .chords {
+  font-family: monospace, monospace;
+  letter-spacing: 0.1em;
+  white-space: pre;
+}
+.tabs {
+  padding-bottom: 20px;
+}
+.editor .tabs [data-pos] {
+  cursor: pointer;
+}
+.active {
+  background-color: limegreen;
+}
+#addChords.active {
+  background-color: limegreen;
+}
+.hint {
+  font-size: medium;
+  color: #555;
+}
+
+/* Small buttons that look like links (log out, delete). */
+form.inline {
+  display: inline;
+}
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #00e;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.footer, .actions {
+  margin: 1em 0;
+  font-size: medium;
+}
+
+/* Phones: big menus, and the tab scaled to the screen's width. */
+@media (max-width: 600px) {
+  .viewer select, .viewer button {
+    font-size: x-large;
+  }
+  .viewer button.fetch {
+    background-color: green;
+    color: white;
+  }
+  .viewer select#existing {
+    max-width: 70vw;
+  }
+  .viewer #tabcontainer {
+    font-size: 2.5vw;
+  }
+  .neck td {
+    width: auto;
+  }
+}

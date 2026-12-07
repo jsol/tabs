@@ -1,0 +1,20 @@
+{{define "title"}}{{if .Tab.Title}}{{.Tab.Title}} – {{end}}Tabs{{end}}
+{{define "bodyclass"}}viewer{{end}}
+{{define "content"}}
+<form id="view" method="get" action="/" hx-get="/" hx-trigger="change, submit" hx-target="#result" hx-select="#result" hx-swap="outerHTML" hx-push-url="true">
+<p>
+<select name="tab" id="existing" aria-label="Tab">
+  {{- if not .Tab.ID}}<option value="">Choose a tab</option>{{end}}
+  {{- range .Titles}}<option value="{{.ID}}"{{if eq .ID $.Tab.ID}} selected{{end}}>{{.Title}}</option>{{end -}}
+</select>
+<button class="fetch">Fetch</button>
+</p>
+<p>{{template "menus" (dict "Form" "view" "C" .Common)}}</p>
+</form>
+<div id="result">
+{{- if .NotFound}}<p class="error">That tab does not exist (any more).</p>
+{{- else if .Tab.ID}}{{template "tab" .Shown}}
+{{- else if not .Titles}}<p>There are no tabs yet.</p>{{end}}
+{{if .Editing}}<p class="footer"><a href="/edit{{if .Tab.ID}}?tab={{.Tab.ID}}{{end}}">Edit</a></p>{{end -}}
+</div>
+{{end}}

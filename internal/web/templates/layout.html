@@ -1,0 +1,34 @@
+{{define "layout.html"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+<title>{{block "title" .}}Tabs{{end}}</title>
+<link rel="stylesheet" href="{{asset "style.css"}}">
+<script src="{{asset "htmx.min.js"}}" defer></script>
+<script src="{{asset "app.js"}}" defer></script>
+</head>
+<body class="{{block "bodyclass" .}}{{end}}">
+{{template "content" .}}
+</body>
+</html>{{end}}
+
+{{/* The instrument and transposition menus; form is the id of the form they belong to. */}}
+{{define "menus"}}<select name="instrument" id="instrument" form="{{.Form}}" aria-label="Instrument">
+  {{- range .C.Instruments}}<option value="{{.Name}}"{{if eq .Name $.C.View.Instrument.Name}} selected{{end}}>{{.Label}}</option>{{end -}}
+</select>
+<select name="octave" id="octave" form="{{.Form}}" aria-label="Octaves" title="Octaves up or down">
+  {{- range .C.Octaves}}<option value="{{.}}"{{if eq . $.C.View.Octave}} selected{{end}}>{{signed .}}</option>{{end -}}
+</select>
+<select name="shift" id="shift" form="{{.Form}}" aria-label="Semitones" title="Transpose, in semitones">
+  {{- range .C.Shifts}}<option value="{{.}}"{{if eq . $.C.View.Shift}} selected{{end}}>{{signed .}}</option>{{end -}}
+</select>{{end}}
+
+{{/* A tab laid out for an instrument (music.Layout plus Cursor). Whitespace matters: the lines are preformatted. */}}
+{{define "tab"}}<div id="tabcontainer">
+{{- if .Err}}<p class="error">{{.Err}}</p>{{else}}
+{{- range .Blocks}}<div class="chords">{{.Chords}}</div><div class="tabs">
+{{- range .Lines}}<div>{{.Prefix}}{{range .Cells}}-<span data-pos="{{.Pos}}"{{if eq .Pos $.Cursor}} class="active"{{end}}>{{.Text}}</span>{{end}}</div>{{end -}}
+</div>{{end}}{{end -}}
+</div>{{end}}

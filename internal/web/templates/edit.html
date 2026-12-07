@@ -1,0 +1,62 @@
+{{define "title"}}{{if .Title}}{{.Title}}{{else}}New tab{{end}} – Tabs editor{{end}}
+{{define "bodyclass"}}editor{{end}}
+{{define "content"}}
+<div id="editor">
+{{- range .Instruments}}
+<table class="neck" data-instrument="{{.Name}}"{{if ne .Name $.View.Instrument.Name}} hidden{{end}}>
+<tr><td></td>{{range frets}}<td>{{.}}</td>{{end}}</tr>
+{{- range .Strings}}{{$open := .}}
+<tr><td>{{.}}</td>{{range frets}}<td class="{{if eq . 0}}empty{{else}}band{{end}}" data-note="{{fret $open .}}">X</td>{{end}}</tr>
+{{- end}}
+</table>
+{{- end}}
+<p class="buttons">
+<button type="button" data-act="space">Space</button>
+<button type="button" data-act="newline">New line</button>
+<button type="button" data-act="remove">Remove note</button>
+<button type="button" data-act="copy">Copy-paste</button>
+</p>
+<p>Hold Ctrl to multiclick. Select notes in the tab and press Copy-paste to add them again at the end.</p>
+
+{{if eq .Done "saved"}}<p class="done" role="status">Saved.</p>{{end}}
+{{if eq .Done "deleted"}}<p class="done" role="status">Deleted.</p>{{end}}
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+
+<form id="fetch" method="get" action="/edit">
+<select name="tab" id="existing" aria-label="Tab">
+  <option value="">New tab</option>
+  {{- range .Titles}}<option value="{{.ID}}"{{if eq .ID $.ID}} selected{{end}}>{{.Title}}</option>{{end -}}
+</select>
+<button class="fetch">Fetch</button>
+</form>
+
+<form id="save" method="post" action="/tabs{{if .ID}}/{{.ID}}{{end}}">
+<p>
+<input id="title" name="title" value="{{.Title}}" maxlength="256" required placeholder="Title" aria-label="Title">
+<button>Save</button>
+{{- if .ID}} <button formaction="/tabs" title="Save a copy as a new tab">Save as new</button>{{end}}
+<input type="hidden" name="chords" id="chords" value="{{.State.Chords.JSON}}">
+<input type="hidden" name="instrument" value="{{.View.Instrument.Name}}">
+<input type="hidden" name="octave" value="{{.View.Octave}}">
+<input type="hidden" name="shift" value="{{.View.Shift}}">
+</p>
+</form>
+<div class="actions">
+<a href="/edit">New tab</a>
+{{- if .ID}} · <a href="/?tab={{.ID}}">View</a>{{end}}
+{{- if .ID}} · <form class="inline" method="post" action="/tabs/{{.ID}}/delete" data-confirm="Delete “{{.Title}}”?"><button class="link">Delete</button></form>{{end}}
+{{- if .LoggedIn}} · <form class="inline" method="post" action="/logout"><button class="link">Log out</button></form>{{end}}
+</div>
+
+<p>{{template "menus" (dict "Form" "fetch" "C" .Common)}}</p>
+{{template "tab" .Shown}}
+
+<p><textarea id="notes" name="notes" form="save" rows="10" spellcheck="false" aria-label="Notes">{{.Notes}}</textarea></p>
+<p>
+<button type="button" data-act="parse">Parse notes</button>
+<button type="button" data-act="chords" id="addChords" aria-pressed="false">Edit chords</button>
+</p>
+<p class="hint" id="chordhint" hidden>Type a chord name for the marked note; Backspace removes a letter, Delete the chord.</p>
+<script type="application/json" id="tab-state">{{.State}}</script>
+</div>
+{{end}}

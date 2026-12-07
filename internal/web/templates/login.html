@@ -1,0 +1,11 @@
+{{define "title"}}Log in – Tabs{{end}}
+{{define "content"}}
+<h1>Log in to edit tabs</h1>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+<form method="post" action="/login">
+<input type="hidden" name="next" value="{{.Next}}">
+<p><label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+<button>Log in</button></p>
+</form>
+<p><a href="/">Back to the tabs</a></p>
+{{end}}

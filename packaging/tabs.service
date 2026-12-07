@@ -1,0 +1,70 @@
+[Unit]
+Description=tabs: melodies shown as tablature
+Documentation=https://github.com/jsol/tabs
+Requires=tabs.socket
+After=tabs.socket
+
+[Service]
+# sd_socket sends READY=1 once the database is open and the listener is up.
+Type=notify
+ExecStart=/usr/bin/tabs
+Restart=on-failure
+TimeoutStopSec=30
+
+# The edit password (at least 12 characters), root:root 0600. Without the
+# file the service still starts, and tabs can only be viewed.
+LoadCredential=edit_password:/etc/tabs/edit-password
+# The database: /var/lib/tabs/tabs.db (the only writable path).
+StateDirectory=tabs
+StateDirectoryMode=0700
+WorkingDirectory=%S/tabs
+
+# --- Identity ---
+DynamicUser=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+KeyringMode=private
+
+# --- Network: none. HTTP arrives on the socket from tabs.socket, and the
+# service may not bind or connect anywhere. ---
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+SocketBindDeny=any
+IPAddressDeny=any
+
+# --- Filesystem ---
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+PrivateIPC=yes
+ProtectProc=invisible
+ProcSubset=pid
+NoExecPaths=/
+ExecPaths=/usr/bin/tabs
+
+# --- Kernel and namespaces ---
+PrivateUsers=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+MemoryDenyWriteExecute=yes
+
+# --- System calls ---
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target
